@@ -1,0 +1,15 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+*.iml
+sdk-temp/
+analysis-apk/
+.gradle-local/
+.android-local/
+apkpure-page.html
+apkpure.cookies
+findtag.xapk
+findtag*.html
+findtag*.xapk
+uptodown-download.js
