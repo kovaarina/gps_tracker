@@ -13,7 +13,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** Interactive OpenStreetMap with local position history. */
+/** Interactive OpenFreeMap map with local position history. */
 public final class TrackerMapView extends WebView {
     private List<TrackerPoint> points = Collections.emptyList();
     private String lastSignature = "";
@@ -56,14 +56,20 @@ public final class TrackerMapView extends WebView {
         }
         route.append(']');
         String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'>" +
-                "<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'>" +
-                "<style>html,body,#map{height:100%;margin:0}.leaflet-control-attribution{font-size:9px}</style></head>" +
-                "<body><div id='map'></div><script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script><script>" +
-                "const pts=" + route + ";const map=L.map('map',{zoomControl:true});" +
-                "L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);" +
-                "if(pts.length>1){L.polyline(pts,{color:'#386a5a',weight:4}).addTo(map);map.fitBounds(pts,{padding:[30,30],maxZoom:17});}else map.setView(pts[0],17);" +
-                String.format(Locale.US, "L.marker([%.7f,%.7f]).addTo(map).bindPopup('M Pro<br>%.6f, %.6f').openPopup();", latest.latitude, latest.longitude, latest.latitude, latest.longitude) +
+                "<link rel='stylesheet' href='https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css'>" +
+                "<style>html,body,#map{height:100%;margin:0}#status{position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;background:#e8f1eb;color:#46554c;font:15px sans-serif}.maplibregl-ctrl-attrib{font-size:9px}</style></head>" +
+                "<body><div id='status'>Загрузка карты…</div><div id='map'></div>" +
+                "<script src='https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js'></script><script>" +
+                "const pts=" + route + ";const center=[pts[0][1],pts[0][0]];" +
+                "const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:center,zoom:17});" +
+                "map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');" +
+                "map.on('load',()=>{document.getElementById('status').style.display='none';" +
+                "if(pts.length>1){const line=pts.map(p=>[p[1],p[0]]);map.addSource('route',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:line}}});" +
+                "map.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':'#386a5a','line-width':4}});" +
+                "const bounds=new maplibregl.LngLatBounds();line.forEach(p=>bounds.extend(p));map.fitBounds(bounds,{padding:30,maxZoom:17});}" +
+                String.format(Locale.US, "new maplibregl.Marker({color:'#2f6f5e'}).setLngLat([%.7f,%.7f]).setPopup(new maplibregl.Popup({offset:24}).setHTML('M Pro<br>%.6f, %.6f')).addTo(map).togglePopup();", latest.longitude, latest.latitude, latest.latitude, latest.longitude) +
+                "});setTimeout(()=>{const s=document.getElementById('status');if(s.style.display!=='none')s.textContent='Не удалось загрузить карту. Проверьте интернет.'},12000);" +
                 "</script></body></html>";
-        loadDataWithBaseURL("https://www.openstreetmap.org/", html, "text/html", "UTF-8", null);
+        loadDataWithBaseURL("https://openfreemap.org/", html, "text/html", "UTF-8", null);
     }
 }

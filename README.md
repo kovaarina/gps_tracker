@@ -22,7 +22,7 @@
    .\gradlew.bat assembleDebug
    ```
 
-APK появится в `app/build/outputs/apk/debug/app-debug.apk`. Готовая проверенная сборка также находится в `dist/MProTracker-1.1.0-debug.apk`.
+APK появится в `app/build/outputs/apk/debug/app-debug.apk`. Готовая проверенная сборка также находится в `dist/MProTracker-1.2.0-debug.apk`.
 
 ## Первый запуск
 
